@@ -18,7 +18,7 @@ using WF=System.Windows.Forms;
 using Shape=System.Windows.Shapes.Ellipse;
 [assembly: AssemblyTitle("Action75 键盘屏助手")]
 [assembly: AssemblyProduct("Action75 键盘屏助手")]
-[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyVersion("1.9.1.0")]
 partial class FloatDesk {
  static readonly string engine=FindEngine();
  static readonly string player=Path.Combine(engine,"wallpaper64.exe");
@@ -213,6 +213,46 @@ partial class FloatDesk {
   if(!ScreenReady(Config())){Notice("未识别到键盘副屏",true);return;}
   IceRipple.Preview();Notice("正在试放按键特效",false);
  }
+ const string RunKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
+ const string RunName="Action75ScreenAssistant";
+ static readonly bool background=Environment.GetCommandLineArgs().Contains("--tray");
+ static string StartupCommand {
+  get {return "\""+Assembly.GetExecutingAssembly().Location+"\" --tray";}
+ }
+ void SetupStartup(WF.ContextMenu menu){
+  var box=Get<CheckBox>("AutoStart");
+  var item=menu.MenuItems.Add("开机自启");
+  bool syncingStartup=false;
+  Action sync=delegate{
+   syncingStartup=true;
+   try{
+    using(var key=Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey)){
+     bool enabled=key!=null&&string.Equals(key.GetValue(RunName) as string,StartupCommand,StringComparison.OrdinalIgnoreCase);
+     box.IsChecked=enabled;
+     item.Checked=enabled;
+    }
+   }catch(Exception){
+    box.IsEnabled=item.Enabled=false;
+    box.ToolTip="无法读取当前用户的启动设置";
+   }finally{syncingStartup=false;}
+  };
+  Action<bool> set=delegate(bool enabled){
+   try{
+    using(var key=Microsoft.Win32.Registry.CurrentUser.CreateSubKey(RunKey)){
+     if(enabled)key.SetValue(RunName,StartupCommand);
+     else key.DeleteValue(RunName,false);
+    }
+    Notice(enabled?"开机自启已开启，登录后在托盘运行":"开机自启已关闭",false);
+   }catch(Exception){Notice("无法修改当前用户的启动设置",true);}
+   sync();
+  };
+  box.Checked+=delegate{if(!syncingStartup)set(true);};
+  box.Unchecked+=delegate{if(!syncingStartup)set(false);};
+  item.Click+=delegate{set(!item.Checked);};
+  win.Activated+=delegate{sync();};
+  menu.Popup+=delegate{sync();};
+  sync();
+ }
  void Restore(){win.Show();win.WindowState=WindowState.Normal;win.Activate();Refresh();}
  int page;
  Button[] lights=new Button[8];
@@ -332,6 +372,7 @@ partial class FloatDesk {
   tray=new WF.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location),Text="Action75 键盘屏助手"};
   var menu=new WF.ContextMenu();menu.MenuItems.Add("打开Action75 键盘屏助手",delegate{Restore();});menu.MenuItems.Add("-");
   trayDemo=menu.MenuItems.Add("试放按键特效",delegate{Demo();});trayCalibration=menu.MenuItems.Add("键位校准",delegate{IceRipple.ControlPanel();});menu.MenuItems.Add("-");menu.MenuItems.Add("退出Action75 键盘屏助手并停止特效",delegate{win.Close();});
+  SetupStartup(menu);
   menu.Popup+=delegate{Refresh();};tray.ContextMenu=menu;tray.DoubleClick+=delegate{Restore();};tray.Visible=true;
   var wait=ThreadPool.RegisterWaitForSingleObject(wake,delegate(object o,bool timed){win.Dispatcher.BeginInvoke(new Action(Restore));},null,-1,false);
   int checks=0;
@@ -340,13 +381,17 @@ partial class FloatDesk {
    if(Action75Keyboard.Present()!=IceRipple.Connected||(++checks%6==0&&IceRipple.Connected))Refresh();
   };timer.Start();
   win.Closed+=delegate{timer.Stop();if(volumeDelay.IsEnabled)CommitVolume();wait.Unregister(null);tray.Visible=false;tray.Dispose();IceRipple.Shutdown();};
-  IceRipple.Start(win.Dispatcher);SetupLibrary();SetupVolume();SetupPages();win.Loaded+=delegate{Refresh();};app.Run(win);
+  IceRipple.Start(win.Dispatcher);SetupLibrary();SetupVolume();SetupPages();
+  app.MainWindow=win;
+  app.ShutdownMode=ShutdownMode.OnMainWindowClose;
+  app.Startup+=delegate{if(!background)win.Show();Refresh();};
+  app.Run();
  }
  [STAThread]static void Main(){
   try{
    SetProcessDpiAwarenessContext(new IntPtr(-4));bool first;
    using(var wake=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\FloatDesk_431960_Keyboard",out first)){
-    if(!first){wake.Set();return;}
+    if(!first){if(!background)wake.Set();return;}
     using(var owner=new Mutex(true,@"Local\IceCurrentRipple45876",out first)){
      if(!first){MessageBox.Show("请先退出旧版小屏特效，再打开Action75 键盘屏助手。");return;}
      WF.Application.EnableVisualStyles();

@@ -81,7 +81,8 @@
 </Border>
 <Grid Grid.Row="2" Margin="26,0">
 
- <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Ellipse Width="8" Height="8" Fill="#6AE4D7" Name="StatusDot" Margin="0,0,10,0"/><TextBlock Name="Status" FontSize="13" Foreground="#C9D7EA" TextTrimming="CharacterEllipsis" MaxWidth="390"/></StackPanel>
+ <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Ellipse Width="8" Height="8" Fill="#6AE4D7" Name="StatusDot" Margin="0,0,10,0"/><TextBlock Name="Status" FontSize="13" Foreground="#C9D7EA" TextTrimming="CharacterEllipsis" MaxWidth="360"/></StackPanel>
+ <CheckBox Name="AutoStart" Content="开机自启" Foreground="#C9D7EA" FontSize="13" VerticalContentAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,306,0" ToolTip="登录 Windows 后自动启动并收起到托盘"/>
  <StackPanel Name="Audio" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0">
   <Button Name="Mute" Width="108" Height="35" Padding="3" ToolTip="只控制键盘屏壁纸的声音"/>
   <Slider Name="Volume" Width="104" Margin="12,0,6,0" Minimum="0" Maximum="100" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" ToolTip="键盘屏壁纸音量" AutomationProperties.Name="小屏音量"/>
