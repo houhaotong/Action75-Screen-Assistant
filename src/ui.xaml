@@ -1,0 +1,94 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Action75 键盘屏助手" Width="872" Height="624" Background="#0D101B" Foreground="#F4F7FF" WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI" WindowStyle="None" ResizeMode="CanMinimize" UseLayoutRounding="True">
+<Window.Resources>
+ <Style TargetType="Button">
+  <Setter Property="Foreground" Value="#D1D9E9"/><Setter Property="Background" Value="#1C2435"/><Setter Property="BorderBrush" Value="#313A4F"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="10,8"/><Setter Property="FontSize" Value="13"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="frame" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+  <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/><Setter TargetName="frame" Property="Background" Value="#32475E"/><Setter TargetName="frame" Property="BorderBrush" Value="#6ADFEA"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="frame" Property="Opacity" Value=".65"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="frame" Property="BorderBrush" Value="#8DFAFF"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="frame" Property="Opacity" Value=".55"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+ </Style>
+</Window.Resources>
+<Border BorderThickness="1" BorderBrush="#334156">
+<Viewbox Stretch="Uniform">
+<Grid Width="870" Height="622">
+<Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#142337" Offset="0"/><GradientStop Color="#101522" Offset=".45"/><GradientStop Color="#10121F" Offset="1"/></LinearGradientBrush></Grid.Background>
+<Grid.RowDefinitions><RowDefinition Height="84"/><RowDefinition Height="464"/><RowDefinition Height="74"/></Grid.RowDefinitions>
+<Grid Name="Header" Background="Transparent" Margin="26,0,20,0">
+ <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+ <Image Name="Logo" Width="43" Height="43" Margin="0,0,13,0"/>
+ <TextBlock Text="Action75 键盘屏助手" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+ <Border Background="#1B3345" CornerRadius="14" Padding="12,6" Margin="18,0,0,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><Ellipse Name="LED" Width="7" Height="7" Fill="#5EF0D9" Margin="0,0,8,0"/><TextBlock Name="Device" FontSize="12" Foreground="#B4E8EE" Text="正在检测键盘屏"/></StackPanel></Border>
+ </StackPanel>
+ <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+ <Button Name="Nav3" Content="我的壁纸" Padding="13,10" Margin="0,0,6,0"/>
+ <Button Name="Nav0" Content="收藏壁纸" Padding="13,10" Margin="0,0,6,0"/>
+ <Button Name="Nav1" Content="按键特效" Padding="13,10" Margin="0,0,6,0"/>
+ <Button Name="Nav2" Content="状态指示" Padding="13,10" Margin="0,0,32,0"/>
+ <Button Name="Min" ToolTip="最小化" Width="34" Height="34" Padding="0" Background="Transparent" BorderBrush="Transparent"><Path Data="M0 5 H12" Stroke="#B6C3D6" StrokeThickness="1.5"/></Button>
+ <Button Name="Quit" ToolTip="隐藏到托盘，保留按键特效" Width="34" Height="34" Padding="0" Background="Transparent" BorderBrush="Transparent"><Path Data="M0 0 L11 11 M0 11 L11 0" Stroke="#B6C3D6" StrokeThickness="1.5"/></Button>
+ </StackPanel>
+</Grid>
+<Grid Name="Effects" Grid.Row="1" Margin="26,0" Visibility="Collapsed">
+ <StackPanel VerticalAlignment="Center">
+  <TextBlock Text="按键特效" FontSize="24" FontWeight="Bold"/>
+  <TextBlock Text="选择后立即生效，可搭配任意壁纸。" Foreground="#A8BDD2" Margin="0,5,0,10"/>
+  <UniformGrid Rows="2" Columns="3" Height="310" Margin="-6,0">
+   <Button Name="Fx4" Margin="6,5"/><Button Name="Fx5" Margin="6,5"/><Button Name="Fx6" Margin="6,5"/>
+   <Button Name="Fx3" Margin="6,5"/><Button Name="Fx2" Margin="6,5"/><Button Name="Fx1" Margin="6,5"/>
+  </UniformGrid>
+  <DockPanel Margin="0,10,0,0" LastChildFill="False">
+   <Button Name="Fx0" Content="关闭按键特效" Padding="18,11"/>
+   <Button Name="Demo" DockPanel.Dock="Right" Content="▷   在键盘屏上试放" Background="#73EAD8" Foreground="#0C2632" Padding="20,11"/>
+   <Button Name="Calibrate" DockPanel.Dock="Right" Margin="0,0,12,0" Content="键位校准" Padding="17,11"/>
+  </DockPanel>
+ </StackPanel>
+</Grid>
+<Grid Name="Indicators" Grid.Row="1" Margin="26,0" Visibility="Collapsed">
+ <StackPanel VerticalAlignment="Center">
+  <TextBlock Text="大写锁定指示" FontSize="24" FontWeight="Bold"/>
+  <TextBlock Text="点击光效即可保存并试亮 3 秒。开启 Caps Lock 后，光效会持续播放。" Foreground="#A8BDD2" Margin="0,5,0,10"/>
+  <UniformGrid Name="Lights" Rows="2" Columns="4" Height="306" Margin="-5,0"/>
+  <Grid Margin="0,10,0,0">
+   <StackPanel><TextBlock Name="CapsState" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="关闭按键特效后，仍可单独使用大写指示。" Margin="0,6,0,0" Foreground="#9DB0CA"/></StackPanel>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+    <Button Name="CapsTest" Content="试亮 3 秒" Margin="0,0,12,0" Padding="18,10"/>
+    <Button Name="CapsToggle" Width="144"/>
+   </StackPanel>
+  </Grid>
+ </StackPanel>
+</Grid>
+<Grid Name="Library" Grid.Row="1" Margin="26,0">
+ <Grid.RowDefinitions><RowDefinition Height="50"/><RowDefinition/><RowDefinition Height="48"/></Grid.RowDefinitions>
+ <DockPanel Margin="0,4">
+  <Button Name="Folder" DockPanel.Dock="Right" Content="选择目录" Margin="10,0,0,0"/>
+  <Button Name="Rescan" DockPanel.Dock="Right" Content="刷新" Margin="10,0,0,0"/>
+  <Border Background="#192639" BorderBrush="#364B61" BorderThickness="1" CornerRadius="9" Padding="12,0">
+   <DockPanel><TextBlock VerticalAlignment="Center" Text="搜索" Foreground="#88E4DD" Margin="0,0,12,0"/>
+    <TextBox Name="Search" FontSize="14" Background="Transparent" Foreground="White" CaretBrush="White" BorderThickness="0" VerticalContentAlignment="Center" ToolTip="名称、工坊编号或类型"/>
+   </DockPanel>
+  </Border>
+ </DockPanel>
+ <UniformGrid Name="LibraryCards" Grid.Row="1" Rows="2" Columns="4" Margin="-5,0"/>
+ <TextBlock Name="Empty" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+ <DockPanel Grid.Row="2" VerticalAlignment="Center"><Button Name="MorePage" Content="下一页" DockPanel.Dock="Right" Margin="8,0,0,0"/><Button Name="BackPage" Content="上一页" DockPanel.Dock="Right"/><TextBlock Name="Count" Foreground="#9FB3CC" VerticalAlignment="Center"/></DockPanel>
+</Grid>
+<Border Name="Disconnected" Grid.Row="1" Background="#111B2B" BorderBrush="#314158" BorderThickness="1" CornerRadius="16" Margin="26,6" Visibility="Collapsed">
+ <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+  <Border Background="#203347" CornerRadius="14" Padding="22,14" HorizontalAlignment="Center">
+   <TextBlock Text="Action75" FontSize="26" FontWeight="Bold" Foreground="#8DEBDD"/>
+  </Border>
+  <TextBlock Text="请连接 Action75 键盘" FontSize="24" FontWeight="Bold" TextAlignment="Center" Margin="0,24,0,10"/>
+  <TextBlock Text="请检查键盘的 USB 数据连接。识别成功后，软件会自动恢复。" TextAlignment="Center" Foreground="#B5C8DC" FontSize="14"/>
+ </StackPanel>
+</Border>
+<Grid Grid.Row="2" Margin="26,0">
+
+ <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Ellipse Width="8" Height="8" Fill="#6AE4D7" Name="StatusDot" Margin="0,0,10,0"/><TextBlock Name="Status" FontSize="13" Foreground="#C9D7EA" TextTrimming="CharacterEllipsis" MaxWidth="390"/></StackPanel>
+ <StackPanel Name="Audio" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0">
+  <Button Name="Mute" Width="108" Height="35" Padding="3" ToolTip="只控制键盘屏壁纸的声音"/>
+  <Slider Name="Volume" Width="104" Margin="12,0,6,0" Minimum="0" Maximum="100" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" ToolTip="键盘屏壁纸音量" AutomationProperties.Name="小屏音量"/>
+  <TextBlock Name="Level" Width="39" VerticalAlignment="Center" TextAlignment="Right" Foreground="#BBDAE7"/>
+ </StackPanel>
+</Grid>
+</Grid>
+</Viewbox>
+</Border>
+</Window>
