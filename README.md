@@ -2,24 +2,22 @@
 
 一款非官方的 Windows 桌面工具，用于给 Action75 键盘屏切换 Wallpaper Engine 壁纸、叠加按键动画和显示大写锁定状态。
 
+## 下载与使用
+
+从 [GitHub Releases](https://github.com/houhaotong/Action75-Screen-Assistant/releases/latest) 下载文件名以 `win-x64.zip` 结尾的压缩包，解压后运行 `Action75 键盘屏助手.exe`。首次启动前，请先连接键盘屏并启动 Wallpaper Engine。
+
 ![按键特效页面](docs/effects.jpg)
 
 ## 功能
 
 - **我的壁纸** 读取本机已下载的工坊、默认和自制壁纸。可按名称、工坊编号或类型搜索，支持场景、视频和网页项目。
 - **收藏壁纸** 点击卡片右上角的星标添加或移除。收藏只记录项目路径，取消收藏不会删除文件。
-- **按键特效** 提供雷霆裂隙、流星雨、霓虹旋涡、按键烟花、彩色扩散、冰蓝水波。可以试放和校准键位。
+- **按键特效** 提供 6 款动态效果，支持试放与键位校准。
 - **状态指示** 提供 8 款 Caps Lock 光效。点击卡片试亮 3 秒，不改变实际大小写状态。
 - **小屏音量** 默认静音，可拖动音量滑块。音量通过 Wallpaper Engine 的显示器属性设置下发。
 - **连接检测** 未识别到 Action75 USB 键盘时暂停操作和特效，重新接入后自动恢复。
 
 ![状态指示页面](docs/indicators.jpg)
-
-## 按键烟花
-
-按键触发的十种花型依次轮换。下图为同一时刻的渲染预览，实际位置跟随键位校准设置。
-
-![十种烟花花型](docs/fireworks.png)
 
 ## 运行条件
 
@@ -63,7 +61,6 @@ $env:ACTION75_ENGINE_DIR = 'E:\SteamLibrary\steamapps\common\wallpaper_engine'
 | src/app.cs | 窗口、托盘、显示器检查与壁纸控制 |
 | src/library.cs | 壁纸索引、搜索、缩略图和收藏 |
 | src/effects.cs | 设备检测、按键动画、指示灯与校准 |
-| src/firework.cs | 十种花型、运动曲线与拖尾绘制 |
 | src/ui.xaml | WPF 界面 |
 
 ## 开源许可
