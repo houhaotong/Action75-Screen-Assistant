@@ -18,7 +18,7 @@ using WF=System.Windows.Forms;
 using Shape=System.Windows.Shapes.Ellipse;
 [assembly: AssemblyTitle("Action75 键盘屏助手")]
 [assembly: AssemblyProduct("Action75 键盘屏助手")]
-[assembly: AssemblyVersion("1.9.1.0")]
+[assembly: AssemblyVersion("1.9.2.0")]
 partial class FloatDesk {
  static readonly string engine=FindEngine();
  static readonly string player=Path.Combine(engine,"wallpaper64.exe");
@@ -48,6 +48,101 @@ partial class FloatDesk {
  [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern bool EnumDisplaySettings(string name,int mode,IntPtr data);
  static bool ScreenReady(string cfg){
   if(!Regex.IsMatch(cfg,@"DISPLAY#HIV1230#[^""]+""\s*:\s*\{[^}]*""location""\s*:\s*1\b",RegexOptions.IgnoreCase))return false;
+  return KeyboardDisplayPresent();
+ }
+ [DllImport("user32.dll")]static extern bool ClipCursor(ref System.Drawing.Rectangle rect);
+ [DllImport("user32.dll")]static extern bool ClipCursor(IntPtr empty);
+ [DllImport("user32.dll")]static extern bool GetClipCursor(out System.Drawing.Rectangle rect);
+ // Win32 RECT stores right and bottom in the last two fields.
+ static System.Drawing.Rectangle NativeRect(System.Drawing.Rectangle b){
+  return new System.Drawing.Rectangle(b.Left,b.Top,b.Right,b.Bottom);
+ }
+ System.Drawing.Rectangle? applied;
+ bool guard;
+ void ReleaseGuard(){
+  System.Drawing.Rectangle current;
+  if(applied.HasValue && GetClipCursor(out current)){
+   if(current!=applied.Value || ClipCursor(IntPtr.Zero))applied=null;
+  }
+ }
+ [DllImport("user32.dll")]static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+ void UpdateGuard(bool keyboardPresent){
+  IntPtr old=SetThreadDpiAwarenessContext(new IntPtr(-4));
+  try{ApplyGuard(keyboardPresent);}
+  finally{if(old!=IntPtr.Zero)SetThreadDpiAwarenessContext(old);}
+ }
+ void ApplyGuard(bool keyboardPresent){
+  if(!guard || !keyboardPresent){ReleaseGuard();return;}
+  var primary=WF.Screen.PrimaryScreen;
+  if(primary==null){ReleaseGuard();return;}
+  var target=NativeRect(primary.Bounds);
+  if(applied.HasValue && applied.Value!=target)ReleaseGuard();
+  System.Drawing.Rectangle current;
+  if(!GetClipCursor(out current))return;
+  if(current==target)return;
+  // Respect tighter cursor limits set by games and other applications.
+  if(current.X>target.X || current.Y>target.Y ||
+     current.Width<target.Width || current.Height<target.Height)return;
+  if(ClipCursor(ref target))applied=target;
+ }
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+ static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
+ [DllImport("user32.dll")]static extern bool IsWindowVisible(IntPtr hwnd);
+ [DllImport("user32.dll")]static extern bool ShowWindowAsync(IntPtr hwnd,int command);
+ [DllImport("user32.dll")]static extern IntPtr GetWindow(IntPtr hwnd,uint command);
+ // Some Explorer versions keep Start in a separate top-level window.
+ static IntPtr StartButton(IntPtr bar){
+  const uint GW_OWNER=4;
+  IntPtr button=IntPtr.Zero;
+  while((button=FindWindowEx(IntPtr.Zero,button,"Button",null))!=IntPtr.Zero){
+   if(GetWindow(button,GW_OWNER)==bar)return button;
+  }
+  return IntPtr.Zero;
+ }
+ IntPtr hiddenBar,hiddenStart;
+ bool hideTaskbar;
+ static void SetHidden(IntPtr hwnd,bool hide,ref IntPtr hidden){
+  if(hidden!=hwnd)hidden=IntPtr.Zero;
+  if(hwnd==IntPtr.Zero)return;
+  if(hide){
+   if(IsWindowVisible(hwnd) && ShowWindowAsync(hwnd,0))hidden=hwnd;
+  }else if(hidden==hwnd && ShowWindowAsync(hwnd,4))hidden=IntPtr.Zero;
+ }
+ void UpdateTaskbar(bool keyboardPresent){
+  bool hide=hideTaskbar && keyboardPresent;
+  if(!hide && hiddenBar==IntPtr.Zero && hiddenStart==IntPtr.Zero)return;
+  IntPtr bar=FindWindowEx(IntPtr.Zero,IntPtr.Zero,"Shell_SecondaryTrayWnd",null);
+  IntPtr start=bar==IntPtr.Zero?IntPtr.Zero:StartButton(bar);
+  hide=hide && bar!=IntPtr.Zero && !WF.Screen.FromHandle(bar).Primary;
+  SetHidden(bar,hide,ref hiddenBar);
+  SetHidden(start,hide,ref hiddenStart);
+ }
+ bool keyboardScreenReady;
+ void UpdateDisplays(){
+  bool present=keyboardScreenReady=KeyboardDisplayPresent();
+  UpdateTaskbar(present);
+  UpdateGuard(present);
+ }
+ void SetupDisplayOption(WF.ContextMenu menu,string name,Action<bool> apply){
+  const string path=@"HKEY_CURRENT_USER\Software\FloatDesk";
+  var box=Get<CheckBox>(name);
+  var item=menu.MenuItems.Add((string)box.Content);
+  bool enabled=true;
+  try{enabled=!object.Equals(Microsoft.Win32.Registry.GetValue(path,name,1),0);}
+  catch{Notice("无法读取"+box.Content+"设置",true);}
+  box.IsChecked=item.Checked=enabled;
+  apply(enabled);
+  RoutedEventHandler toggle=delegate{
+   item.Checked=box.IsChecked==true;
+   apply(item.Checked);
+   UpdateDisplays();
+   try{Microsoft.Win32.Registry.SetValue(path,name,item.Checked?1:0);}
+   catch{Notice("无法保存"+box.Content+"设置",true);}
+  };
+  box.Click+=toggle;
+  item.Click+=delegate{box.IsChecked=!item.Checked;toggle(null,null);};
+ }
+ static bool KeyboardDisplayPresent(){
   var screens=WF.Screen.AllScreens;
   if(screens.Length!=2)return false;
   IntPtr mem=Marshal.AllocHGlobal(840);
@@ -373,19 +468,25 @@ partial class FloatDesk {
   var menu=new WF.ContextMenu();menu.MenuItems.Add("打开Action75 键盘屏助手",delegate{Restore();});menu.MenuItems.Add("-");
   trayDemo=menu.MenuItems.Add("试放按键特效",delegate{Demo();});trayCalibration=menu.MenuItems.Add("键位校准",delegate{IceRipple.ControlPanel();});menu.MenuItems.Add("-");menu.MenuItems.Add("退出Action75 键盘屏助手并停止特效",delegate{win.Close();});
   SetupStartup(menu);
+  SetupDisplayOption(menu,"MouseGuard",v=>guard=v);
+  SetupDisplayOption(menu,"HideTaskbar",v=>hideTaskbar=v);
   menu.Popup+=delegate{Refresh();};tray.ContextMenu=menu;tray.DoubleClick+=delegate{Restore();};tray.Visible=true;
   var wait=ThreadPool.RegisterWaitForSingleObject(wake,delegate(object o,bool timed){win.Dispatcher.BeginInvoke(new Action(Restore));},null,-1,false);
+  // Windows can clear the clip when focus changes. Recheck without polling hardware.
+  var guardTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(32)};
+  guardTimer.Tick+=delegate{if(guard && keyboardScreenReady)UpdateGuard(true);};
+  guardTimer.Start();
   int checks=0;
   var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(500)};
-  timer.Tick+=delegate{
+  timer.Tick+=delegate{UpdateDisplays();
    if(Action75Keyboard.Present()!=IceRipple.Connected||(++checks%6==0&&IceRipple.Connected))Refresh();
   };timer.Start();
-  win.Closed+=delegate{timer.Stop();if(volumeDelay.IsEnabled)CommitVolume();wait.Unregister(null);tray.Visible=false;tray.Dispose();IceRipple.Shutdown();};
+  win.Closed+=delegate{timer.Stop();guardTimer.Stop();UpdateTaskbar(false);ReleaseGuard();if(volumeDelay.IsEnabled)CommitVolume();wait.Unregister(null);tray.Visible=false;tray.Dispose();IceRipple.Shutdown();};
   IceRipple.Start(win.Dispatcher);SetupLibrary();SetupVolume();SetupPages();
   app.MainWindow=win;
   app.ShutdownMode=ShutdownMode.OnMainWindowClose;
   app.Startup+=delegate{if(!background)win.Show();Refresh();};
-  app.Run();
+  try{UpdateDisplays();app.Run();}finally{UpdateTaskbar(false);ReleaseGuard();}
  }
  [STAThread]static void Main(){
   try{
