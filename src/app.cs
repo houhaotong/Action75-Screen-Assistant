@@ -18,7 +18,7 @@ using WF=System.Windows.Forms;
 using Shape=System.Windows.Shapes.Ellipse;
 [assembly: AssemblyTitle("Action75 键盘屏助手")]
 [assembly: AssemblyProduct("Action75 键盘屏助手")]
-[assembly: AssemblyVersion("1.9.2.0")]
+[assembly: AssemblyVersion("1.9.3.0")]
 partial class FloatDesk {
  static readonly string engine=FindEngine();
  static readonly string player=Path.Combine(engine,"wallpaper64.exe");
@@ -122,6 +122,9 @@ partial class FloatDesk {
   bool present=keyboardScreenReady=KeyboardDisplayPresent();
   UpdateTaskbar(present);
   UpdateGuard(present);
+  var screens=WF.Screen.AllScreens;
+  protection.Tick(present,screens.Length==1 && HasKeyboardDisplay(screens,true),
+                  present?WF.Screen.PrimaryScreen.Bounds.Size:System.Drawing.Size.Empty);
  }
  void SetupDisplayOption(WF.ContextMenu menu,string name,Action<bool> apply){
   const string path=@"HKEY_CURRENT_USER\Software\FloatDesk";
@@ -144,11 +147,13 @@ partial class FloatDesk {
  }
  static bool KeyboardDisplayPresent(){
   var screens=WF.Screen.AllScreens;
-  if(screens.Length!=2)return false;
+  return screens.Length==2 && HasKeyboardDisplay(screens,false);
+ }
+ static bool HasKeyboardDisplay(WF.Screen[] screens,bool primary){
   IntPtr mem=Marshal.AllocHGlobal(840);
   try{
    foreach(var s in screens){
-    if(s.Primary)continue;
+    if(s.Primary!=primary)continue;
     Marshal.WriteInt16(mem,68,220);Marshal.WriteInt16(mem,70,0);
     if(!EnumDisplaySettings(s.DeviceName,-1,mem)||Marshal.ReadInt32(mem,172)!=1920||Marshal.ReadInt32(mem,176)!=720)continue;
     Marshal.WriteInt32(mem,840);
@@ -240,7 +245,7 @@ partial class FloatDesk {
  void Refresh(){
   bool connected=Action75Keyboard.Present();
   if(connected!=IceRipple.Connected){IceRipple.SetConnection(connected);note=null;}
-  Get<Border>("Disconnected").Visibility=connected?Visibility.Collapsed:Visibility.Visible;
+  Get<Border>("Disconnected").Visibility=connected||page==4?Visibility.Collapsed:Visibility.Visible;
   foreach(string id in new[]{"Nav0","Nav1","Nav2","Nav3","Library","Effects","Indicators"})
    Get<FrameworkElement>(id).IsEnabled=connected;
   trayDemo.Enabled=trayCalibration.Enabled=connected;
@@ -249,7 +254,7 @@ partial class FloatDesk {
    Get<TextBlock>("Device").Text="未连接";
    Get<Shape>("LED").Fill=Ink("#FF986A");
    tray.Text="Action75 键盘屏助手 · 未连接";
-   Info("等待键盘连接，所有功能已暂停",true);return;
+   Info("等待键盘连接，仍可调整设置",true);return;
   }
   if(busy)return;
   string cfg=Config();online=ScreenReady(cfg);
@@ -354,10 +359,12 @@ partial class FloatDesk {
  int selectedLight=-1;
  void Navigate(int n){
   page=n;
+  Get<Grid>("Settings").Visibility=n==4?Visibility.Visible:Visibility.Collapsed;
+  Get<Border>("Disconnected").Visibility=n==4||IceRipple.Connected?Visibility.Collapsed:Visibility.Visible;
   Get<Grid>("Library").Visibility=n==0||n==3?Visibility.Visible:Visibility.Collapsed;
   Get<Grid>("Effects").Visibility=n==1?Visibility.Visible:Visibility.Collapsed;
   Get<Grid>("Indicators").Visibility=n==2?Visibility.Visible:Visibility.Collapsed;
-  for(int i=0;i<4;i++){
+  for(int i=0;i<5;i++){
 
    var b=Get<Button>("Nav"+i);
    b.Background=Ink(n==i?"#20494C":"Transparent");
@@ -400,7 +407,7 @@ partial class FloatDesk {
  }
  static readonly string[] titles={"按键特效已关闭","冰蓝水波","彩色扩散","按键烟花","雷霆裂隙","流星雨","霓虹旋涡"};
  void SetupPages(){
-  for(int i=0;i<4;i++){int n=i;Get<Button>("Nav"+i).Click+=delegate{Navigate(n);};}
+  for(int i=0;i<5;i++){int n=i;Get<Button>("Nav"+i).Click+=delegate{Navigate(n);};}
   var styles=new[]{"冰蓝流光","紫色星环","青色极光","金色星芒","赤焰日蚀","霓虹律动","霜晶六芒","双生彗星"};
   var captions=new[]{"双光点沿键缘流转","星尘环绕双轨旋转","光带随呼吸起伏","暖金星光向外散开","赤红日冕缓缓旋转","霓虹光柱交替跳动","冰晶折射冷白微光","两颗彗星相互追逐"};
   for(int i=0;i<styles.Length;i++){
@@ -469,6 +476,7 @@ partial class FloatDesk {
   trayDemo=menu.MenuItems.Add("试放按键特效",delegate{Demo();});trayCalibration=menu.MenuItems.Add("键位校准",delegate{IceRipple.ControlPanel();});menu.MenuItems.Add("-");menu.MenuItems.Add("退出Action75 键盘屏助手并停止特效",delegate{win.Close();});
   SetupStartup(menu);
   SetupDisplayOption(menu,"MouseGuard",v=>guard=v);
+  SetupDisplayOption(menu,"ProtectMain",v=>protection.enabled=v);
   SetupDisplayOption(menu,"HideTaskbar",v=>hideTaskbar=v);
   menu.Popup+=delegate{Refresh();};tray.ContextMenu=menu;tray.DoubleClick+=delegate{Restore();};tray.Visible=true;
   var wait=ThreadPool.RegisterWaitForSingleObject(wake,delegate(object o,bool timed){win.Dispatcher.BeginInvoke(new Action(Restore));},null,-1,false);
@@ -486,7 +494,7 @@ partial class FloatDesk {
   app.MainWindow=win;
   app.ShutdownMode=ShutdownMode.OnMainWindowClose;
   app.Startup+=delegate{if(!background)win.Show();Refresh();};
-  try{UpdateDisplays();app.Run();}finally{UpdateTaskbar(false);ReleaseGuard();}
+  try{UpdateDisplays();app.Run();}finally{UpdateTaskbar(false);ReleaseGuard();protection.Reset(false);}
  }
  [STAThread]static void Main(){
   try{

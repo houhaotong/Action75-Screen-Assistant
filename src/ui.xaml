@@ -5,6 +5,41 @@
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="frame" CornerRadius="9" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
   <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/><Setter TargetName="frame" Property="Background" Value="#32475E"/><Setter TargetName="frame" Property="BorderBrush" Value="#6ADFEA"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="frame" Property="Opacity" Value=".65"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="frame" Property="BorderBrush" Value="#8DFAFF"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="frame" Property="Opacity" Value=".55"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
  </Style>
+ <Style x:Key="Setting" TargetType="CheckBox">
+  <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Height" Value="80"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="CheckBox">
+     <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="11" Padding="18,0">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+       <Border Width="38" Height="38" HorizontalAlignment="Left" Background="#203646" CornerRadius="11">
+        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#83E8DE" VerticalAlignment="Center" HorizontalAlignment="Center" Text="{Binding Path=(TextSearch.Text), RelativeSource={RelativeSource TemplatedParent}}"/>
+       </Border>
+       <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock Text="{TemplateBinding Content}" FontSize="15" FontWeight="SemiBold" Foreground="#F1F5FB"/>
+        <TextBlock Text="{TemplateBinding Tag}" FontSize="13" Foreground="#A7B9CE" Margin="0,5,0,0"/>
+       </StackPanel>
+       <Border Grid.Column="2" Name="Track" CornerRadius="12" Width="44" Height="24" Background="#495970">
+        <Ellipse Name="Thumb" Width="18" Height="18" HorizontalAlignment="Left" Margin="3,0" Fill="#DFE7F3"/>
+       </Border>
+      </Grid>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="Track" Property="Background" Value="#67E5D2"/>
+       <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+       <Setter TargetName="Thumb" Property="Fill" Value="#102C35"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#203147"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#67E5D2"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value=".5"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
 </Window.Resources>
 <Border BorderThickness="1" BorderBrush="#334156">
 <Viewbox Stretch="Uniform">
@@ -14,14 +49,15 @@
 <Grid Name="Header" Background="Transparent" Margin="26,0,20,0">
  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
  <Image Name="Logo" Width="43" Height="43" Margin="0,0,13,0"/>
- <TextBlock Text="Action75 键盘屏助手" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
- <Border Background="#1B3345" CornerRadius="14" Padding="12,6" Margin="18,0,0,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><Ellipse Name="LED" Width="7" Height="7" Fill="#5EF0D9" Margin="0,0,8,0"/><TextBlock Name="Device" FontSize="12" Foreground="#B4E8EE" Text="正在检测键盘屏"/></StackPanel></Border>
+ <TextBlock Text="Action75 键盘屏助手" FontSize="19" FontWeight="Bold" VerticalAlignment="Center"/>
+ <Border Background="#1B3345" CornerRadius="14" Padding="10,6" Margin="12,0,0,0" VerticalAlignment="Center"><StackPanel Orientation="Horizontal"><Ellipse Name="LED" Width="7" Height="7" Fill="#5EF0D9" Margin="0,0,8,0"/><TextBlock Name="Device" FontSize="12" Foreground="#B4E8EE" Text="检测中"/></StackPanel></Border>
  </StackPanel>
  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
- <Button Name="Nav3" Content="我的壁纸" Padding="13,10" Margin="0,0,6,0"/>
- <Button Name="Nav0" Content="收藏壁纸" Padding="13,10" Margin="0,0,6,0"/>
- <Button Name="Nav1" Content="按键特效" Padding="13,10" Margin="0,0,6,0"/>
- <Button Name="Nav2" Content="状态指示" Padding="13,10" Margin="0,0,32,0"/>
+ <Button Name="Nav3" Content="我的壁纸" Padding="11,10" Margin="0,0,6,0"/>
+ <Button Name="Nav0" Content="收藏壁纸" Padding="11,10" Margin="0,0,6,0"/>
+ <Button Name="Nav1" Content="按键特效" Padding="11,10" Margin="0,0,6,0"/>
+ <Button Name="Nav2" Content="状态指示" Padding="11,10" Margin="0,0,6,0"/>
+ <Button Name="Nav4" Content="设置" Padding="11,10" Margin="0,0,16,0"/>
  <Button Name="Min" ToolTip="最小化" Width="34" Height="34" Padding="0" Background="Transparent" BorderBrush="Transparent"><Path Data="M0 5 H12" Stroke="#B6C3D6" StrokeThickness="1.5"/></Button>
  <Button Name="Quit" ToolTip="隐藏到托盘，保留按键特效" Width="34" Height="34" Padding="0" Background="Transparent" BorderBrush="Transparent"><Path Data="M0 0 L11 11 M0 11 L11 0" Stroke="#B6C3D6" StrokeThickness="1.5"/></Button>
  </StackPanel>
@@ -79,12 +115,31 @@
   <TextBlock Text="请检查键盘的 USB 数据连接。识别成功后，软件会自动恢复。" TextAlignment="Center" Foreground="#B5C8DC" FontSize="14"/>
  </StackPanel>
 </Border>
+<Grid Name="Settings" Grid.Row="1" Margin="26,0" Visibility="Collapsed">
+ <StackPanel VerticalAlignment="Center">
+  <TextBlock Text="设置" FontSize="24" FontWeight="Bold"/>
+  <TextBlock Text="双屏显示" FontSize="13" Foreground="#A6BED4" Margin="2,16,0,8"/>
+  <Border Background="#161F30" BorderBrush="#2B3B50" BorderThickness="1" CornerRadius="14">
+   <StackPanel>
+    <CheckBox Name="HideTaskbar" Style="{StaticResource Setting}" Content="隐藏副屏任务栏" TextSearch.Text="&#xE7F4;" Tag="隐藏键盘屏上的任务栏和开始按钮，主屏保持不变。"/>
+    <Border Height="1" Background="#293649" Margin="76,0,20,0"/>
+    <CheckBox Name="MouseGuard" Style="{StaticResource Setting}" Content="鼠标防越界" TextSearch.Text="&#xE962;" Tag="将鼠标限制在主屏内。需要操作键盘屏时，可暂时关闭。"/>
+    <Border Height="1" Background="#293649" Margin="76,0,20,0"/>
+    <CheckBox Name="ProtectMain" Style="{StaticResource Setting}" Content="主屏断开保护" TextSearch.Text="&#xE72E;" Tag="仅剩键盘屏时最小化主屏窗口，主屏重连后尝试恢复原布局。"/>
+   </StackPanel>
+  </Border>
+  <TextBlock Text="启动" FontSize="13" Foreground="#A6BED4" Margin="2,16,0,8"/>
+  <Border Background="#161F30" BorderBrush="#2B3B50" BorderThickness="1" CornerRadius="14">
+   <CheckBox Name="AutoStart" Style="{StaticResource Setting}" Content="开机自启" TextSearch.Text="&#xE7E8;" Tag="登录 Windows 后自动启动助手，并收起到系统托盘。"/>
+  </Border>
+ </StackPanel>
+</Grid>
 <Grid Grid.Row="2" Margin="26,0">
-
- <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Ellipse Width="8" Height="8" Fill="#6AE4D7" Name="StatusDot" Margin="0,0,10,0"/><TextBlock Name="Status" FontSize="13" Foreground="#C9D7EA" TextTrimming="CharacterEllipsis" MaxWidth="154" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/></StackPanel>
- <CheckBox Name="HideTaskbar" Content="隐藏副屏任务栏" Foreground="#C9D7EA" FontSize="13" VerticalContentAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,512,0" ToolTip="仅隐藏 Action75 键盘屏任务栏，退出助手时恢复"/>
- <CheckBox Name="MouseGuard" Content="鼠标防越界" Foreground="#C9D7EA" FontSize="13" VerticalContentAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,403,0" ToolTip="双屏时将鼠标限制在主屏，取消勾选即可进入键盘屏"/>
- <CheckBox Name="AutoStart" Content="开机自启" Foreground="#C9D7EA" FontSize="13" VerticalContentAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,306,0" ToolTip="登录 Windows 后自动启动并收起到托盘"/>
+ <Border Height="1" Background="#263348" VerticalAlignment="Top" Margin="0,5,0,0"/>
+ <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+  <Ellipse Width="8" Height="8" Fill="#6AE4D7" Name="StatusDot" Margin="0,0,10,0"/>
+  <TextBlock Name="Status" FontSize="13" Foreground="#C9D7EA" TextTrimming="CharacterEllipsis" MaxWidth="490" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+ </StackPanel>
  <StackPanel Name="Audio" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0">
   <Button Name="Mute" Width="108" Height="35" Padding="3" ToolTip="只控制键盘屏壁纸的声音"/>
   <Slider Name="Volume" Width="104" Margin="12,0,6,0" Minimum="0" Maximum="100" IsMoveToPointEnabled="True" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" ToolTip="键盘屏壁纸音量" AutomationProperties.Name="小屏音量"/>
