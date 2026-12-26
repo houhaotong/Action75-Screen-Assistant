@@ -7,7 +7,7 @@
  </Style>
  <Style x:Key="Setting" TargetType="CheckBox">
   <Setter Property="Cursor" Value="Hand"/>
-  <Setter Property="Height" Value="80"/>
+  <Setter Property="Height" Value="64"/>
   <Setter Property="Template">
    <Setter.Value>
     <ControlTemplate TargetType="CheckBox">
@@ -81,7 +81,7 @@
  <StackPanel VerticalAlignment="Center">
   <TextBlock Text="大写锁定指示" FontSize="24" FontWeight="Bold"/>
   <TextBlock Text="点击光效即可保存并试亮 3 秒。开启 Caps Lock 后，光效会持续播放。" Foreground="#A8BDD2" Margin="0,5,0,10"/>
-  <UniformGrid Name="Lights" Rows="2" Columns="4" Height="306" Margin="-5,0"/>
+  <UniformGrid Name="Lights" Rows="3" Columns="4" Height="306" Margin="-5,0"/>
   <Grid Margin="0,10,0,0">
    <StackPanel><TextBlock Name="CapsState" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="关闭按键特效后，仍可单独使用大写指示。" Margin="0,6,0,0" Foreground="#9DB0CA"/></StackPanel>
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -118,17 +118,19 @@
 <Grid Name="Settings" Grid.Row="1" Margin="26,0" Visibility="Collapsed">
  <StackPanel VerticalAlignment="Center">
   <TextBlock Text="设置" FontSize="24" FontWeight="Bold"/>
-  <TextBlock Text="双屏显示" FontSize="13" Foreground="#A6BED4" Margin="2,16,0,8"/>
+  <TextBlock Text="双屏显示" FontSize="13" Foreground="#A6BED4" Margin="2,12,0,6"/>
   <Border Background="#161F30" BorderBrush="#2B3B50" BorderThickness="1" CornerRadius="14">
    <StackPanel>
     <CheckBox Name="HideTaskbar" Style="{StaticResource Setting}" Content="隐藏副屏任务栏" TextSearch.Text="&#xE7F4;" Tag="隐藏键盘屏上的任务栏和开始按钮，主屏保持不变。"/>
     <Border Height="1" Background="#293649" Margin="76,0,20,0"/>
     <CheckBox Name="MouseGuard" Style="{StaticResource Setting}" Content="鼠标防越界" TextSearch.Text="&#xE962;" Tag="将鼠标限制在主屏内。需要操作键盘屏时，可暂时关闭。"/>
     <Border Height="1" Background="#293649" Margin="76,0,20,0"/>
+    <CheckBox Name="WindowGuard" Style="{StaticResource Setting}" Content="窗口防越界" TextSearch.Text="&#xE737;" Tag="双屏时自动将移入键盘屏的普通窗口拉回主屏，拖动时松手后生效。"/>
+    <Border Height="1" Background="#293649" Margin="76,0,20,0"/>
     <CheckBox Name="ProtectMain" Style="{StaticResource Setting}" Content="主屏断开保护" TextSearch.Text="&#xE72E;" Tag="仅剩键盘屏时最小化主屏窗口，主屏重连后尝试恢复原布局。"/>
    </StackPanel>
   </Border>
-  <TextBlock Text="启动" FontSize="13" Foreground="#A6BED4" Margin="2,16,0,8"/>
+  <TextBlock Text="启动" FontSize="13" Foreground="#A6BED4" Margin="2,12,0,6"/>
   <Border Background="#161F30" BorderBrush="#2B3B50" BorderThickness="1" CornerRadius="14">
    <CheckBox Name="AutoStart" Style="{StaticResource Setting}" Content="开机自启" TextSearch.Text="&#xE7E8;" Tag="登录 Windows 后自动启动助手，并收起到系统托盘。"/>
   </Border>

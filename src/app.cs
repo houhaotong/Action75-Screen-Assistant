@@ -18,7 +18,7 @@ using WF=System.Windows.Forms;
 using Shape=System.Windows.Shapes.Ellipse;
 [assembly: AssemblyTitle("Action75 键盘屏助手")]
 [assembly: AssemblyProduct("Action75 键盘屏助手")]
-[assembly: AssemblyVersion("1.9.3.0")]
+[assembly: AssemblyVersion("1.9.4.0")]
 partial class FloatDesk {
  static readonly string engine=FindEngine();
  static readonly string player=Path.Combine(engine,"wallpaper64.exe");
@@ -122,9 +122,13 @@ partial class FloatDesk {
   bool present=keyboardScreenReady=KeyboardDisplayPresent();
   UpdateTaskbar(present);
   UpdateGuard(present);
-  var screens=WF.Screen.AllScreens;
-  protection.Tick(present,screens.Length==1 && HasKeyboardDisplay(screens,true),
-                  present?WF.Screen.PrimaryScreen.Bounds.Size:System.Drawing.Size.Empty);
+  // DWM frame bounds are physical pixels, even on mixed-DPI desktops.
+  IntPtr old=SetThreadDpiAwarenessContext(new IntPtr(-4));
+  try{
+   var screens=WF.Screen.AllScreens;
+   protection.Tick(present,screens.Length==1 && HasKeyboardDisplay(screens,true),
+                   present?WF.Screen.PrimaryScreen.Bounds.Size:System.Drawing.Size.Empty);
+  }finally{if(old!=IntPtr.Zero)SetThreadDpiAwarenessContext(old);}
  }
  void SetupDisplayOption(WF.ContextMenu menu,string name,Action<bool> apply){
   const string path=@"HKEY_CURRENT_USER\Software\FloatDesk";
@@ -355,7 +359,7 @@ partial class FloatDesk {
  }
  void Restore(){win.Show();win.WindowState=WindowState.Normal;win.Activate();Refresh();}
  int page;
- Button[] lights=new Button[8];
+ Button[] lights=new Button[IceRipple.LightCount];
  int selectedLight=-1;
  void Navigate(int n){
   page=n;
@@ -394,13 +398,13 @@ partial class FloatDesk {
    lights[i].Foreground=Ink(active?"#91FFF1":"#D1D9E9");
   }
  }
- static BitmapImage LightArt(int n){
+ static BitmapImage LightArt(int n,bool strike=false){
   using(var bmp=new System.Drawing.Bitmap(340,250))
   using(var g=System.Drawing.Graphics.FromImage(bmp))
   using(var stream=new MemoryStream()){
    g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-   if(n<8)IceRipple.DrawLight(g,n,n==3?118:170,125,.63);
-   else {g.TranslateTransform(170,125);g.ScaleTransform(.5f,.5f);IceRipple.DrawStrike(g,n-4,0,0,.36f,2);}
+   if(!strike)IceRipple.DrawLight(g,n,n==3?118:170,125,.63);
+   else {g.TranslateTransform(170,125);g.ScaleTransform(.5f,.5f);IceRipple.DrawStrike(g,n,0,0,.36f,2);}
    bmp.Save(stream,System.Drawing.Imaging.ImageFormat.Png);stream.Position=0;
    var img=new BitmapImage();img.BeginInit();img.CacheOption=BitmapCacheOption.OnLoad;img.StreamSource=stream;img.EndInit();img.Freeze();return img;
   }
@@ -408,16 +412,18 @@ partial class FloatDesk {
  static readonly string[] titles={"按键特效已关闭","冰蓝水波","彩色扩散","按键烟花","雷霆裂隙","流星雨","霓虹旋涡"};
  void SetupPages(){
   for(int i=0;i<5;i++){int n=i;Get<Button>("Nav"+i).Click+=delegate{Navigate(n);};}
-  var styles=new[]{"冰蓝流光","紫色星环","青色极光","金色星芒","赤焰日蚀","霓虹律动","霜晶六芒","双生彗星"};
-  var captions=new[]{"双光点沿键缘流转","星尘环绕双轨旋转","光带随呼吸起伏","暖金星光向外散开","赤红日冕缓缓旋转","霓虹光柱交替跳动","冰晶折射冷白微光","两颗彗星相互追逐"};
+  var styles=new[]{"冰蓝流光","紫色星环","青色极光","金色星芒","赤焰日蚀","霓虹律动","霜晶六芒","双生彗星","金色黑洞","冰蓝黑洞","赤红黑洞"};
+  var captions=new[]{"双光点沿键缘流转","星尘环绕双轨旋转","光带随呼吸起伏","暖金星光向外散开","赤红日冕缓缓旋转","霓虹光柱交替跳动","冰晶折射冷白微光","两颗彗星相互追逐","金色薄盘掠过暗影","冰蓝星云环绕光弧","赤红漩涡向内流转"};
   for(int i=0;i<styles.Length;i++){
    int k=i;
-   var stack=new StackPanel();
-   var preview=new Image{Source=LightArt(i),Width=122,Height=86,SnapsToDevicePixels=true};
+   var stack=new StackPanel{Orientation=Orientation.Horizontal};
+   var preview=new Image{Source=LightArt(i),Width=78,Height=74,SnapsToDevicePixels=true};
    RenderOptions.SetBitmapScalingMode(preview,BitmapScalingMode.HighQuality);
    stack.Children.Add(preview);
-   stack.Children.Add(new TextBlock{Text=styles[i],FontSize=17,FontWeight=FontWeights.Bold,TextAlignment=TextAlignment.Center});
-   stack.Children.Add(new TextBlock{Text=captions[i],Margin=new Thickness(0,3,0,5),Foreground=Ink("#B1C3D7"),TextAlignment=TextAlignment.Center});
+   var labels=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Width=106,Margin=new Thickness(4,0,0,0)};
+   stack.Children.Add(labels);
+   labels.Children.Add(new TextBlock{Text=styles[i],FontSize=16,FontWeight=FontWeights.Bold});
+   labels.Children.Add(new TextBlock{Text=captions[i],FontSize=12,Margin=new Thickness(0,5,0,0),Foreground=Ink("#B1C3D7")});
    var b=lights[i]=new Button{Content=stack,Margin=new Thickness(5),Padding=new Thickness(0)};
    System.Windows.Automation.AutomationProperties.SetName(b,styles[i]);
    b.Click+=delegate{
@@ -451,7 +457,7 @@ partial class FloatDesk {
     }
    }
    if(n<=3)box.Children.Add(new Viewbox{Child=art,Height=86});
-   else box.Children.Add(new Image{Source=LightArt(n+4),Height=86});
+   else box.Children.Add(new Image{Source=LightArt(n,true),Height=86});
    box.Children.Add(new TextBlock{Text=titles[n],FontSize=18,FontWeight=FontWeights.Bold,TextAlignment=TextAlignment.Center});
    b.Content=box;
   }
@@ -474,11 +480,13 @@ partial class FloatDesk {
   tray=new WF.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location),Text="Action75 键盘屏助手"};
   var menu=new WF.ContextMenu();menu.MenuItems.Add("打开Action75 键盘屏助手",delegate{Restore();});menu.MenuItems.Add("-");
   trayDemo=menu.MenuItems.Add("试放按键特效",delegate{Demo();});trayCalibration=menu.MenuItems.Add("键位校准",delegate{IceRipple.ControlPanel();});menu.MenuItems.Add("-");menu.MenuItems.Add("退出Action75 键盘屏助手并停止特效",delegate{win.Close();});
+  var recover=menu.MenuItems.Add("将键盘屏窗口移回主屏",delegate{protection.Recover(true);});
   SetupStartup(menu);
   SetupDisplayOption(menu,"MouseGuard",v=>guard=v);
+  SetupDisplayOption(menu,"WindowGuard",v=>protection.keepOnMain=v);
   SetupDisplayOption(menu,"ProtectMain",v=>protection.enabled=v);
   SetupDisplayOption(menu,"HideTaskbar",v=>hideTaskbar=v);
-  menu.Popup+=delegate{Refresh();};tray.ContextMenu=menu;tray.DoubleClick+=delegate{Restore();};tray.Visible=true;
+  menu.Popup+=delegate{recover.Enabled=KeyboardDisplayPresent();Refresh();};tray.ContextMenu=menu;tray.DoubleClick+=delegate{Restore();};tray.Visible=true;
   var wait=ThreadPool.RegisterWaitForSingleObject(wake,delegate(object o,bool timed){win.Dispatcher.BeginInvoke(new Action(Restore));},null,-1,false);
   // Windows can clear the clip when focus changes. Recheck without polling hardware.
   var guardTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(32)};

@@ -155,9 +155,11 @@ class IceRipple {
   float u=102*(float)Math.Cos(a),v=h*(float)Math.Sin(a);
   return new PointF(u*(float)Math.Cos(tilt)-v*(float)Math.Sin(tilt),u*(float)Math.Sin(tilt)+v*(float)Math.Cos(tilt));
  }
+ internal const int FirstHole=8,LightCount=FirstHole+3;
  internal static void DrawLight(Graphics g,int n,float x,float y,double t){
   var state=g.Save();g.TranslateTransform(x,y);
   float pulse=(float)(.5+.5*Math.Sin(t*2.8));
+  if(n>=FirstHole){BlackHole.Draw(g,n-FirstHole,t);g.Restore(state);return;}
   var c=Color.FromArgb(new[]{0x19eaff,0xb573ff,0x22ffbd,0xff983f,0xff4824,0xff35bc,0x64cbff,0x945aff}[n]|unchecked((int)0xff000000));
   Halo(g,0,0,111,66,c,18+(int)(13*pulse));
   if(n==0){
@@ -443,7 +445,7 @@ class IceRipple {
  internal static void Preview(){if(Connected&&enabled)demo=true;}
  internal static void Start(System.Windows.Threading.Dispatcher ui){
   Directory.CreateDirectory(root);Load();ReadMode();
-  try{int n;if(File.Exists(stylePath)&&int.TryParse(File.ReadAllText(stylePath),out n)&&n>=0&&n<8)CapsStyle=n;}catch(IOException){}catch(UnauthorizedAccessException){}
+  try{int n;if(File.Exists(stylePath)&&int.TryParse(File.ReadAllText(stylePath),out n)&&n>=0&&n<LightCount)CapsStyle=n;}catch(IOException){}catch(UnauthorizedAccessException){}
   try{CapsEnabled=!File.Exists(capsFile)||File.ReadAllText(capsFile).Trim()!="0";}catch(IOException){}catch(UnauthorizedAccessException){}
   var renderer=new Thread(RenderLoop){IsBackground=true};
   renderer.SetApartmentState(ApartmentState.STA);renderer.Start();
